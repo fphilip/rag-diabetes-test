@@ -1,0 +1,9 @@
+[
+  {
+    "id": "ada",
+    "name": "American Diabetes Association",
+    "url": "https://diabetes.org/",
+    "type": "clinical_guidance",
+    "notes": "Fuente homologada primaria para esta API: educacion sobre diabetes, diagnostico, prevencion, A1C, tipo 2, alimentacion y vida con diabetes."
+  }
+]

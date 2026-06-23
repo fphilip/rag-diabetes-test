@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Diabetes RAG - Conversaciones</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #17202a;
+        --muted: #667085;
+        --line: #d9dee7;
+        --accent: #0f766e;
+        --accent-dark: #115e59;
+        --danger: #b42318;
+        --code: #101828;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin: 24px auto;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 16px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      h3 {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: var(--text);
+        background: #fff;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 104px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 10px 12px;
+        color: #fff;
+        background: var(--accent);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      button.secondary {
+        color: var(--text);
+        background: #eef2f6;
+      }
+
+      button.secondary:hover {
+        background: #e3e8ef;
+      }
+
+      button.danger {
+        background: var(--danger);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .row > * {
+        flex: 1;
+      }
+
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .check input {
+        width: auto;
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .status {
+        min-height: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .error {
+        color: var(--danger);
+      }
+
+      .conversation {
+        min-height: 420px;
+        max-height: 62vh;
+        overflow: auto;
+        padding-right: 4px;
+      }
+
+      .message {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #fff;
+      }
+
+      .message.user {
+        border-color: #b8ded9;
+        background: #f0fdfa;
+      }
+
+      .message.assistant {
+        border-color: #d4dbe7;
+      }
+
+      .role {
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .content {
+        white-space: pre-wrap;
+        line-height: 1.45;
+      }
+
+      .citations {
+        display: grid;
+        gap: 8px;
+      }
+
+      .citation {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fff;
+      }
+
+      .citation a {
+        color: var(--accent-dark);
+        font-weight: 700;
+      }
+
+      details {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 10px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      pre {
+        overflow: auto;
+        white-space: pre-wrap;
+        color: #fff;
+        background: var(--code);
+        border-radius: 6px;
+        padding: 12px;
+      }
+
+      @media (max-width: 860px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        .conversation {
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <aside class="panel stack">
+        <div>
+          <h1>Conversaciones RAG</h1>
+          <p class="muted">Cliente HTML para probar sesiones y el endpoint <code>/chat</code>.</p>
+        </div>
+
+        <label>
+          API base
+          <input id="apiBase" value="http://127.0.0.1:8601" />
+        </label>
+
+        <label>
+          Session ID
+          <input id="sessionId" placeholder="Crear o pegar session_id" />
+        </label>
+
+        <div class="row">
+          <button id="createSession" type="button">Crear sesión</button>
+          <button id="loadSession" type="button" class="secondary">Cargar</button>
+        </div>
+
+        <button id="deleteSession" type="button" class="danger">Borrar sesión</button>
+
+        <label>
+          top_k
+          <input id="topK" type="number" min="1" max="10" value="4" />
+        </label>
+
+        <label class="check">
+          <input id="dryRun" type="checkbox" checked />
+          dry_run
+        </label>
+
+        <p id="status" class="status" data-testid="status"></p>
+      </aside>
+
+      <section class="stack">
+        <section class="panel">
+          <h2>Chat</h2>
+          <div id="conversation" class="conversation" data-testid="conversation"></div>
+          <form id="chatForm" class="stack">
+            <label>
+              Mensaje
+              <textarea id="message" required>What are common diabetes symptoms?</textarea>
+            </label>
+            <button type="submit">Enviar</button>
+          </form>
+        </section>
+
+        <section class="panel stack">
+          <div>
+            <h2>Citas</h2>
+            <div id="citations" class="citations" data-testid="citations"></div>
+          </div>
+
+          <details>
+            <summary>Prompt / respuesta JSON</summary>
+            <pre id="debug" data-testid="debug">{}</pre>
+          </details>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const apiBase = document.querySelector("#apiBase");
+      const sessionId = document.querySelector("#sessionId");
+      const topK = document.querySelector("#topK");
+      const dryRun = document.querySelector("#dryRun");
+      const statusEl = document.querySelector("#status");
+      const conversationEl = document.querySelector("#conversation");
+      const citationsEl = document.querySelector("#citations");
+      const debugEl = document.querySelector("#debug");
+      const messageEl = document.querySelector("#message");
+
+      const setStatus = (message, isError = false) => {
+        statusEl.textContent = message;
+        statusEl.classList.toggle("error", isError);
+      };
+
+      const endpoint = (path) => `${apiBase.value.replace(/\/$/, "")}${path}`;
+
+      const request = async (path, options = {}) => {
+        const response = await fetch(endpoint(path), {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options,
+        });
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(`${response.status} ${response.statusText}: ${text}`);
+        }
+        if (response.status === 204) {
+          return null;
+        }
+        return response.json();
+      };
+
+      const addMessage = (role, content) => {
+        const item = document.createElement("article");
+        item.className = `message ${role}`;
+        item.innerHTML = `
+          <div class="role">${role}</div>
+          <div class="content"></div>
+        `;
+        item.querySelector(".content").textContent = content;
+        conversationEl.appendChild(item);
+        conversationEl.scrollTop = conversationEl.scrollHeight;
+      };
+
+      const renderSession = (session) => {
+        conversationEl.innerHTML = "";
+        for (const message of session.messages) {
+          addMessage(message.role, message.content);
+        }
+      };
+
+      const renderCitations = (citations = []) => {
+        citationsEl.innerHTML = "";
+        if (!citations.length) {
+          citationsEl.innerHTML = '<p class="muted">Sin citas recuperadas.</p>';
+          return;
+        }
+
+        for (const citation of citations) {
+          const item = document.createElement("article");
+          item.className = "citation";
+          item.innerHTML = `
+            <h3></h3>
+            <p class="muted"></p>
+            <p></p>
+          `;
+          item.querySelector("h3").innerHTML =
+            `<a href="${citation.url}" target="_blank" rel="noreferrer">${citation.title}</a>`;
+          item.querySelector(".muted").textContent =
+            `${citation.topic || "sin tópico"} · score ${citation.score} · ${citation.document_id}`;
+          item.querySelector("p:last-child").textContent = citation.excerpt;
+          citationsEl.appendChild(item);
+        }
+      };
+
+      document.querySelector("#createSession").addEventListener("click", async () => {
+        try {
+          setStatus("Creando sesión...");
+          const data = await request("/sessions", { method: "POST" });
+          sessionId.value = data.session_id;
+          conversationEl.innerHTML = "";
+          renderCitations([]);
+          debugEl.textContent = JSON.stringify(data, null, 2);
+          setStatus("Sesión creada.");
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      });
+
+      document.querySelector("#loadSession").addEventListener("click", async () => {
+        if (!sessionId.value.trim()) {
+          setStatus("Indica un session_id.", true);
+          return;
+        }
+        try {
+          setStatus("Cargando sesión...");
+          const data = await request(`/sessions/${encodeURIComponent(sessionId.value.trim())}`);
+          renderSession(data);
+          debugEl.textContent = JSON.stringify(data, null, 2);
+          setStatus("Sesión cargada.");
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      });
+
+      document.querySelector("#deleteSession").addEventListener("click", async () => {
+        if (!sessionId.value.trim()) {
+          setStatus("Indica un session_id.", true);
+          return;
+        }
+        try {
+          setStatus("Borrando sesión...");
+          await request(`/sessions/${encodeURIComponent(sessionId.value.trim())}`, {
+            method: "DELETE",
+          });
+          sessionId.value = "";
+          conversationEl.innerHTML = "";
+          renderCitations([]);
+          debugEl.textContent = "{}";
+          setStatus("Sesión borrada.");
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      });
+
+      document.querySelector("#chatForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = messageEl.value.trim();
+        if (!message) {
+          return;
+        }
+
+        try {
+          setStatus("Enviando mensaje...");
+          addMessage("user", message);
+          const data = await request("/chat", {
+            method: "POST",
+            body: JSON.stringify({
+              session_id: sessionId.value.trim() || null,
+              message,
+              top_k: Number(topK.value),
+              dry_run: dryRun.checked,
+            }),
+          });
+          sessionId.value = data.session_id;
+          addMessage("assistant", data.answer);
+          renderCitations(data.citations);
+          debugEl.textContent = JSON.stringify(data, null, 2);
+          setStatus("Respuesta recibida.");
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+scikit-learn
+numpy
+chromadb
+sentence-transformers
+requests
+beautifulsoup4
+pypdf
+pytest
+httpx

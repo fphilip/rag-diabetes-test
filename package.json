@@ -1,0 +1,13 @@
+{
+  "name": "rag-diabetes-api-tests",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "test:conversation": "playwright test",
+    "test:conversation:headed": "playwright test --headed",
+    "test:conversation:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ada-warning-signs-symptoms",
+    "title": "Warning Signs and Symptoms of Diabetes",
+    "url": "https://diabetes.org/about-diabetes/warning-signs-symptoms",
+    "topic": "symptoms"
+  },
+  {
+    "id": "ada-diagnosis",
+    "title": "Diabetes Diagnosis",
+    "url": "https://diabetes.org/about-diabetes/diagnosis",
+    "topic": "diagnosis"
+  },
+  {
+    "id": "ada-diabetes-prevention",
+    "title": "Diabetes Prevention",
+    "url": "https://diabetes.org/about-diabetes/diabetes-prevention",
+    "topic": "prevention"
+  },
+  {
+    "id": "ada-type-2",
+    "title": "Understanding Type 2 Diabetes",
+    "url": "https://diabetes.org/about-diabetes/type-2",
+    "topic": "type_2"
+  },
+  {
+    "id": "ada-a1c",
+    "title": "Understanding A1C",
+    "url": "https://diabetes.org/about-diabetes/a1c",
+    "topic": "a1c"
+  },
+  {
+    "id": "ada-food-and-diabetes",
+    "title": "Diabetes & Food",
+    "url": "https://diabetes.org/food-nutrition/food-and-diabetes",
+    "topic": "nutrition"
+  },
+  {
+    "id": "ada-treatment-care",
+    "title": "Treatment & Care",
+    "url": "https://diabetes.org/living-with-diabetes/treatment-care",
+    "topic": "treatment"
+  }
+]

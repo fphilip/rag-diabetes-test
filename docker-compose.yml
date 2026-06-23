@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: diabetes_rag_api
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8600:8000"
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+    networks:
+      - diabetes_rag_net
+
+networks:
+  diabetes_rag_net:
+    driver: bridge
+
